@@ -1,0 +1,56 @@
+// Prueba de la interfaz con jsdom. Requiere jsdom (npm i jsdom).
+import { readFileSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { createRequire } from "node:module";
+const here = dirname(fileURLToPath(import.meta.url));
+const web = join(here, "..");
+const { JSDOM } = createRequire(process.env.JSDOM_FROM || import.meta.url)("jsdom");
+const dom = new JSDOM(readFileSync(join(web, "index.html"), "utf8"), { url: "http://localhost/" });
+const w = dom.window;
+for (const k of ["window", "document", "navigator", "location"]) Object.defineProperty(globalThis, k, { value: k === "window" ? w : w[k], configurable: true });
+await import(pathToFileURL(join(web, "app.js")).href);
+const $ = (id) => w.document.getElementById(id);
+const f = $("f");
+let fallas = 0;
+const ok = (c, m) => { if (!c) { fallas++; console.log("FALLA:", m, "|", $("valor").textContent, $("falta").textContent); } };
+const set = (n, v) => { f.elements[n].value = String(v); f.elements[n].dispatchEvent(new w.Event("input", { bubbles: true })); };
+const elegir = (id) => { const r = f.querySelector(`input[value="${id}"]`); r.checked = true; r.dispatchEvent(new w.Event("change", { bubbles: true })); };
+const valor = () => Number($("valor").textContent.replace(",", ""));
+
+ok($("valor").textContent === "—" && /velocidad/.test($("falta").textContent), "pide velocidad");
+set("velocidad", 10); set("peso", 70);
+ok(Math.abs(valor() - 0.19) < 1e-9, "NE 10 ml/h 70 kg = 0.19 mcg/kg/min");
+ok(/13[.,]3 mcg\/min/.test($("abs").textContent), "NE mcg/min");
+
+elegir("dopamina");
+ok(Math.abs(valor() - 3.81) < 1e-9, "DA = 3.81 mcg/kg/min (original daba 4.76)");
+elegir("fentanilo");
+ok($("unidad").textContent === "mcg/kg/h" && Math.abs(valor() - 1.43) < 1e-9, "fentanilo en mcg/kg/h");
+elegir("vasopresina");
+ok($("pesoL").hidden, "vasopresina sin peso");
+set("velocidad", 6);
+ok($("unidad").textContent === "U/min" && Math.abs(valor() - 0.04) < 1e-9, "VP 0.040 U/min");
+elegir("midazolam"); set("velocidad", 10);
+ok($("unidad").textContent === "mg/kg/h" && Math.abs(valor() - 0.214) < 1e-9, "MDZ mg/kg/h");
+// preparación modificada
+set("volumen", 100);
+ok(Math.abs(valor() - 0.429) < 1e-9 && /modificada/.test($("conc").textContent), "concentración editada");
+$("std").click();
+ok(Math.abs(valor() - 0.214) < 1e-9, "volver a estándar");
+set("unidad", "U");
+ok($("valor").textContent === "—", "unidad incompatible bloquea el cálculo");
+// Cada fármaco a 10 ml/h y 70 kg, cifras calculadas a mano con la preparación estándar
+const manual = { norepinefrina: ["0.19", "mcg/kg/min"], dopamina: ["3.81", "mcg/kg/min"], midazolam: ["0.214", "mg/kg/h"],
+  dexmedetomidina: ["0.57", "mcg/kg/h"], fentanilo: ["1.43", "mcg/kg/h"], vasopresina: ["0.067", "U/min"], propofol: ["23.81", "mcg/kg/min"] };
+for (const [id, [v, u]] of Object.entries(manual)) {
+  elegir(id); set("velocidad", 10); set("peso", 70);
+  ok($("valor").textContent === v && $("unidad").textContent === u, `${id} 10 ml/h 70 kg = ${v} ${u}`);
+}
+elegir("propofol");
+ok(/Preparación estándar sin diluir/.test($("conc").textContent), "redacción de la preparación sin diluir");
+elegir("norepinefrina");
+ok(/Preparación estándar en solución glucosada/.test($("conc").textContent), "redacción de la preparación diluida");
+ok(!/localStorage|sessionStorage|indexedDB|fetch\(/.test(readFileSync(join(web, "app.js"), "utf8")), "sin almacenamiento");
+console.log(fallas ? `FALLAS: ${fallas}` : "OK: interfaz");
+process.exit(fallas ? 1 : 0);
