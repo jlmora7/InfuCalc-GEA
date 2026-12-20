@@ -1,6 +1,6 @@
 // Motor de cálculo de InfuCalc (versión web). Funciones puras, sin DOM.
 // La dosis sale de la concentración real de la preparación, no de una constante fija,
-// para que las unidades siempre coincidan. Fuentes: ver web/FUENTES.md.
+// para que las unidades siempre coincidan. Fuentes: ver docs/FUENTES.md.
 
 // cantidad en mg, mcg o U; volumen en ml.
 export function concentracionPorMl(cantidad, unidad, volumen) {

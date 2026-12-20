@@ -6,7 +6,7 @@ Dosis = velocidad (ml/h) × concentración (mcg/ml o U/ml), convertida a la unid
 
 ## Errores encontrados en `streamlit_app.py`
 
-| Fármaco | Problema | Efecto | Corrección en `web/` |
+| Fármaco | Problema | Efecto | Corrección en `docs/` |
 |---|---|---|---|
 | Dopamina | Constante 33.3, pero 400 mg en 250 ml = 1600 mcg/ml → 26.67 | Dosis mostrada 25 % mayor que la real | Calcula desde 1600 mcg/ml (ficha técnica: 400 mg en 250 ml = 1600 mcg/ml) |
 | Midazolam | Constante 1.5 da mg/kg/h, pero se muestra como mcg/kg/min | Unidad equivocada | Muestra mg/kg/h |
@@ -27,8 +27,11 @@ Dosis = velocidad (ml/h) × concentración (mcg/ml o U/ml), convertida a la unid
 - Vasopresina: Vasostrict, ficha técnica (FDA, 2014). Choque séptico 0.01–0.07 U/min; poscardiotomía 0.03–0.1 U/min.
 - Midazolam, fentanilo y propofol: Barr J et al. Clinical practice guidelines for the management of pain, agitation, and delirium in adult patients in the ICU. Crit Care Med, 2013 (tablas de opioides y de sedantes). Midazolam: carga 0.01–0.05 mg/kg, 0.02–0.1 mg/kg/h. Propofol: carga 5 mcg/kg/min durante 5 min solo si no hay riesgo de hipotensión, 5–50 mcg/kg/min. Fentanilo: bolos de 0.35–0.5 mcg/kg cada 0.5–1 h, infusión 0.7–10 mcg/kg/h; la tabla no da una dosis de carga, por eso se quitó la "carga 1–2 mcg/kg" que no tenía fuente. Cifras cotejadas con una reproducción de esas tablas, no con el artículo original: conviene confirmarlas en el PDF.
 
+## Preparaciones estándar
+
+- Dopamina 400 mg en 250 ml (1600 mcg/ml) y dexmedetomidina 400 mcg en 100 ml (4 mcg/ml): confirmadas por el autor como las de su hospital (20 de diciembre de 2026). La constante original de la dopamina (33.3) correspondía a 2000 mcg/ml.
+- Si otro hospital usa otras concentraciones, el médico puede escribirlas en "Preparación".
+
 ## Por decidir
 
 - La versión web quedó solo en español. La original tenía selector de idioma inglés/español.
-- Las concentraciones estándar son las que traía la app original, salvo la dexmedetomidina. Si el hospital usa otras, el médico puede escribirlas en "Preparación".
-- Dopamina: la constante original (33.3) corresponde a 2000 mcg/ml (por ejemplo, 400 mg en 200 ml), no a la preparación escrita (400 mg en 250 ml). Se tomó como correcta la preparación escrita; confirmar cuál usa realmente el hospital.
