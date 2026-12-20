@@ -1,0 +1,61 @@
+:root {
+  --fondo: #f5f4f9; --tinta: #1d1a2e; --suave: #57526b; --marca: #3b2c6b; --marca-claro: #e9e5f5;
+  --linea: #d3cee4; --campo: #ffffff; --pantalla: #1f1838; --pantalla-t: #d8f5e6; --pantalla-s: #a9b9c9;
+  --warn-t: #7a4b00;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fondo: #121020; --tinta: #ebe8f5; --suave: #aaa3c2; --marca: #b3a3f0; --marca-claro: #241d42;
+    --linea: #352d55; --campo: #19162b; --pantalla: #0a0814; --warn-t: #ffd68a;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--fondo); color: var(--tinta);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-variant-numeric: tabular-nums;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.top, main, footer { max-width: 36rem; margin: 0 auto; padding: 0 1rem; }
+.top { padding-top: 1.25rem; }
+h1 { font-size: 1.6rem; line-height: 1.2; margin: 0 0 .25rem; color: var(--marca); }
+h2 { font-size: 1.1rem; margin: 1.25rem 0 .5rem; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.sub { margin: 0 0 .5rem; color: var(--suave); }
+.aviso-corto { font-size: .9rem; margin: 0 0 1rem; padding: .6rem .75rem; border-left: 3px solid var(--marca); background: var(--marca-claro); }
+fieldset { border: 1px solid var(--linea); border-radius: 12px; margin: 0 0 1rem; padding: .75rem 1rem 1rem; background: var(--campo); }
+legend { font-weight: 650; padding: 0 .35rem; }
+label { display: block; font-size: .9rem; color: var(--suave); margin-top: .5rem; }
+input[type="number"], select {
+  display: block; width: 100%; margin-top: .2rem; padding: .6rem .65rem; min-height: 44px;
+  font: inherit; color: var(--tinta); background: var(--fondo); border: 1px solid var(--linea); border-radius: 8px;
+}
+input:focus-visible, select:focus-visible, button:focus-visible, .farmacos input:focus-visible + span { outline: 3px solid var(--marca); outline-offset: 2px; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 .75rem; }
+.g3 { grid-template-columns: 1.2fr .8fr 1.2fr; }
+.farmacos { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: .4rem; margin-top: .4rem; }
+.farmacos label { margin: 0; }
+.farmacos input { position: absolute; opacity: 0; pointer-events: none; }
+.farmacos span { display: block; padding: .65rem .6rem; min-height: 44px; border-radius: 8px; border: 1px solid var(--linea); color: var(--tinta); background: var(--fondo); cursor: pointer; }
+.farmacos input:checked + span { background: var(--marca); border-color: var(--marca); color: var(--campo); font-weight: 600; }
+.ficha { background: var(--marca-claro); border-radius: 12px; padding: .5rem 1rem .6rem; margin: 0 0 1rem; font-size: .93rem; }
+.ficha dl { margin: 0; }
+.ficha dt { font-weight: 600; margin-top: .4rem; }
+.ficha dd { margin: 0; }
+.fuente { color: var(--suave); font-size: .85rem; margin: .5rem 0 0; }
+.nota { font-size: .85rem; color: var(--suave); margin: .6rem 0 0; }
+button { font: inherit; min-height: 44px; padding: .55rem 1rem; border-radius: 8px; cursor: pointer; }
+button.sec { background: transparent; color: var(--marca); border: 1px solid var(--marca); margin-top: .6rem; }
+[hidden] { display: none !important; }
+/* La pieza central: una pantalla como la de la bomba de infusión. */
+.pantalla { position: sticky; bottom: .5rem; background: var(--pantalla); color: var(--pantalla-t); border-radius: 16px; padding: .9rem 1.1rem; margin: 1rem 0; box-shadow: 0 6px 24px rgba(31, 24, 56, .35); }
+.valor { margin: 0; font-size: 2.6rem; font-weight: 700; line-height: 1.1; letter-spacing: -.01em; }
+.valor .u { font-size: 1.05rem; font-weight: 500; color: var(--pantalla-s); }
+.abs { margin: .25rem 0 0; color: var(--pantalla-s); font-size: .92rem; }
+.falta { margin: .25rem 0 0; color: #ffd68a; font-size: .92rem; }
+.falta:empty, .abs:empty { display: none; }
+.descargo { font-size: .9rem; color: var(--suave); border-top: 1px solid var(--linea); padding-top: .5rem; }
+.descargo ul { padding-left: 1.1rem; }
+.descargo a { color: var(--marca); }
+footer { text-align: center; color: var(--suave); font-size: .85rem; padding-bottom: 2rem; }

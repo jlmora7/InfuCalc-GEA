@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>InfuCalc</title>
+  <meta name="description" content="Calculadora de dosis de infusiones intravenosas a partir de la velocidad en ml/h.">
+  <meta name="theme-color" content="#3b2c6b">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="InfuCalc">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <h1>InfuCalc</h1>
+    <p class="sub">Dosis de una infusión intravenosa a partir de la velocidad de la bomba.</p>
+    <p class="aviso-corto">Herramienta de apoyo. No sustituye el juicio clínico. Lo que escribes no se guarda ni se envía: todo se calcula en tu dispositivo.</p>
+  </header>
+
+  <main>
+    <form id="f" autocomplete="off" novalidate>
+      <fieldset>
+        <legend>Medicamento</legend>
+        <div class="farmacos" id="farmacos" role="radiogroup" aria-label="Medicamento"></div>
+      </fieldset>
+
+      <section class="ficha" aria-live="polite">
+        <dl>
+          <div><dt>Presentación</dt><dd id="pres"></dd></div>
+          <div><dt>Dosis de referencia</dt><dd id="ref"></dd></div>
+        </dl>
+        <p class="fuente">Fuente: <span id="fuente"></span></p>
+      </section>
+
+      <fieldset>
+        <legend>Preparación</legend>
+        <div class="grid g3">
+          <label>Cantidad<input name="cantidad" type="number" inputmode="decimal" min="0" step="any"></label>
+          <label>Unidad
+            <select name="unidad"><option value="mg">mg</option><option value="mcg">mcg</option><option value="U">U</option></select>
+          </label>
+          <label>Volumen total (ml)<input name="volumen" type="number" inputmode="decimal" min="0" step="any"></label>
+        </div>
+        <p class="nota" id="conc"></p>
+        <button type="button" class="sec" id="std">Usar la preparación estándar</button>
+      </fieldset>
+
+      <fieldset>
+        <legend>Bomba y paciente</legend>
+        <div class="grid">
+          <label>Velocidad (ml/h)<input name="velocidad" type="number" inputmode="decimal" min="0" step="0.1"></label>
+          <label id="pesoL">Peso (kg)<input name="peso" type="number" inputmode="decimal" min="0" step="0.1"></label>
+        </div>
+      </fieldset>
+    </form>
+
+    <section class="pantalla" aria-live="polite" aria-labelledby="resT">
+      <h2 id="resT" class="vh">Dosis calculada</h2>
+      <p class="valor"><span id="valor">—</span> <span id="unidad" class="u"></span></p>
+      <p id="abs" class="abs"></p>
+      <p id="falta" class="falta"></p>
+    </section>
+
+    <aside class="descargo">
+      <h2>Descargo de responsabilidad</h2>
+      <ul>
+        <li>Herramienta con fines exclusivamente educativos e informativos. No sustituye el juicio clínico de profesionales de la salud.</li>
+        <li>Las decisiones de tratamiento corresponden a personal médico calificado, con base en una evaluación integral del paciente y en los lineamientos de su institución.</li>
+        <li>No uses esta calculadora como única referencia. Verifica siempre los resultados y considera el contexto clínico completo.</li>
+        <li>Los autores declinan toda responsabilidad por el uso inapropiado de esta herramienta o por las consecuencias de su aplicación.</li>
+      </ul>
+      <p>Fórmulas y fuentes: <a href="FUENTES.md">FUENTES.md</a>.</p>
+    </aside>
+  </main>
+  <footer>© 2026 InfuCalc · Creado por José Luis Mora Loján</footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
