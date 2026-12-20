@@ -25,9 +25,10 @@ Dosis = velocidad (ml/h) × concentración (mcg/ml o U/ml), convertida a la unid
 - Dopamina: clorhidrato de dopamina, ficha técnica (Pfizer). Inicio 2–5 mcg/kg/min, aumentos de 5–10, máximo 50 mcg/kg/min; 400 mg en 250 ml = 1600 mcg/ml.
 - Dexmedetomidina: Precedex, ficha técnica (FDA, 2026). Carga 1 mcg/kg en 10 min, 0.2–0.7 mcg/kg/h, diluir a 4 mcg/ml.
 - Vasopresina: Vasostrict, ficha técnica (FDA, 2014). Choque séptico 0.01–0.07 U/min; poscardiotomía 0.03–0.1 U/min.
-- Midazolam, fentanilo y propofol: Barr J et al. Clinical practice guidelines for the management of pain, agitation, and delirium in adult patients in the ICU. Crit Care Med, 2013 (tabla de fármacos). Estas cifras se tomaron de esa tabla sin volver a abrir el artículo original en esta revisión: conviene confirmarlas.
+- Midazolam, fentanilo y propofol: Barr J et al. Clinical practice guidelines for the management of pain, agitation, and delirium in adult patients in the ICU. Crit Care Med, 2013 (tablas de opioides y de sedantes). Midazolam: carga 0.01–0.05 mg/kg, 0.02–0.1 mg/kg/h. Propofol: carga 5 mcg/kg/min durante 5 min solo si no hay riesgo de hipotensión, 5–50 mcg/kg/min. Fentanilo: bolos de 0.35–0.5 mcg/kg cada 0.5–1 h, infusión 0.7–10 mcg/kg/h; la tabla no da una dosis de carga, por eso se quitó la "carga 1–2 mcg/kg" que no tenía fuente. Cifras cotejadas con una reproducción de esas tablas, no con el artículo original: conviene confirmarlas en el PDF.
 
 ## Por decidir
 
 - La versión web quedó solo en español. La original tenía selector de idioma inglés/español.
 - Las concentraciones estándar son las que traía la app original, salvo la dexmedetomidina. Si el hospital usa otras, el médico puede escribirlas en "Preparación".
+- Dopamina: la constante original (33.3) corresponde a 2000 mcg/ml (por ejemplo, 400 mg en 200 ml), no a la preparación escrita (400 mg en 250 ml). Se tomó como correcta la preparación escrita; confirmar cuál usa realmente el hospital.

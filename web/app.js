@@ -29,7 +29,7 @@ function render() {
   const uConc = unidad === "U" ? "U/ml" : "mcg/ml";
   const esEstandar = num("cantidad") === actual.prep.cantidad && unidad === actual.prep.unidad && num("volumen") === actual.prep.volumen;
   $("conc").textContent = conc > 0
-    ? `Concentración: ${fmt(conc, conc < 10 ? 2 : 0)} ${uConc}. ${esEstandar ? `Preparación estándar en ${actual.prep.diluyente}.` : "Preparación modificada por ti."}`
+    ? `Concentración: ${fmt(conc, conc < 10 ? 2 : 0)} ${uConc}. ${esEstandar ? `Preparación estándar ${actual.prep.diluyente}.` : "Preparación modificada por ti."}`
     : "Escribe la cantidad y el volumen de la preparación.";
   $("std").hidden = esEstandar;
 
