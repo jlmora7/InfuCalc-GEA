@@ -50,17 +50,28 @@
 
       <fieldset>
         <legend>Bomba y paciente</legend>
+        <div class="seg" role="radiogroup" aria-label="Qué quieres calcular">
+          <label><input type="radio" name="modo" value="dosis" checked><span>Dosis desde la velocidad</span></label>
+          <label><input type="radio" name="modo" value="velocidad"><span>Velocidad desde la dosis</span></label>
+        </div>
         <div class="grid">
-          <label>Velocidad (ml/h)<input name="velocidad" type="number" inputmode="decimal" min="0" step="0.1"></label>
+          <label id="velL">Velocidad (ml/h)<input name="velocidad" type="number" inputmode="decimal" min="0" step="0.1">
+            <input type="range" class="desliz" data-par="velocidad" min="0" max="50" step="0.5" value="0" aria-label="Velocidad"></label>
+          <label id="dosisL" hidden>Dosis deseada (<span id="uDosis"></span>)<input name="dosisDeseada" type="number" inputmode="decimal" min="0" step="any">
+            <input type="range" class="desliz" data-par="dosisDeseada" min="0" max="1" step="0.01" value="0" aria-label="Dosis deseada"></label>
           <label id="pesoL">Peso (kg)<input name="peso" type="number" inputmode="decimal" min="0" step="0.1"></label>
         </div>
       </fieldset>
     </form>
 
     <section class="pantalla" aria-live="polite" aria-labelledby="resT">
-      <h2 id="resT" class="vh">Dosis calculada</h2>
+      <h2 id="resT" class="vh">Resultado</h2>
       <p class="valor"><span id="valor">—</span> <span id="unidad" class="u"></span></p>
       <p id="abs" class="abs"></p>
+      <div id="rango" class="rango" hidden>
+        <div class="riel"><span class="zona"></span><span class="marca"></span></div>
+        <p id="rangoTxt"></p>
+      </div>
       <p id="falta" class="falta"></p>
     </section>
 

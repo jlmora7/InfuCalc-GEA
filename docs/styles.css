@@ -59,3 +59,21 @@ button.sec { background: transparent; color: var(--marca); border: 1px solid var
 .descargo ul { padding-left: 1.1rem; }
 .descargo a { color: var(--marca); }
 footer { text-align: center; color: var(--suave); font-size: .85rem; padding-bottom: 2rem; }
+
+/* Espacio para que la pantalla fija no tape los últimos campos. */
+main { padding-bottom: 9rem; }
+.seg { display: flex; gap: .4rem; margin-top: .4rem; flex-wrap: wrap; }
+.seg label { flex: 1 1 9rem; margin: 0; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg span { display: block; text-align: center; padding: .6rem .5rem; min-height: 44px; border-radius: 8px; border: 1px solid var(--linea); color: var(--tinta); background: var(--fondo); cursor: pointer; }
+.seg input:checked + span { background: var(--marca); border-color: var(--marca); color: var(--campo); font-weight: 600; }
+.seg input:focus-visible + span { outline: 3px solid var(--marca); outline-offset: 2px; }
+.desliz { width: 100%; margin: .5rem 0 0; accent-color: var(--marca); min-height: 28px; }
+.rango { margin-top: .6rem; }
+.rango .riel { position: relative; height: 10px; border-radius: 5px; background: rgba(255, 255, 255, .12); }
+.rango .zona { position: absolute; top: 0; bottom: 0; border-radius: 5px; background: rgba(120, 220, 170, .45); }
+.rango .marca { position: absolute; top: -5px; width: 4px; height: 20px; margin-left: -2px; border-radius: 2px; background: var(--pantalla-t); }
+.rango p { margin: .4rem 0 0; font-size: .88rem; color: var(--pantalla-s); }
+.rango[data-pos="arriba"] .marca, .rango[data-pos="debajo"] .marca { background: #ffd68a; }
+.rango[data-pos="arriba"] p, .rango[data-pos="debajo"] p { color: #ffd68a; }
+@media (prefers-reduced-motion: no-preference) { .rango .marca { transition: left .2s ease; } }

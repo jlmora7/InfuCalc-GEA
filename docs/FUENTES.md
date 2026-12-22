@@ -35,3 +35,19 @@ Dosis = velocidad (ml/h) × concentración (mcg/ml o U/ml), convertida a la unid
 ## Por decidir
 
 - La versión web quedó solo en español. La original tenía selector de idioma inglés/español.
+
+## Rangos de referencia en la barra de resultado
+
+La barra marca si la dosis cae dentro del rango de referencia. Los rangos salen de las mismas fuentes que el texto de cada fármaco:
+
+| Fármaco | Rango dibujado | Fuente |
+|---|---|---|
+| Dopamina | 2–50 mcg/kg/min (inicio 2–5; máximo 50) | Ficha técnica (Pfizer) |
+| Midazolam | 0.02–0.1 mg/kg/h | Barr J et al. Crit Care Med, 2013 |
+| Dexmedetomidina | 0.2–0.7 mcg/kg/h | Precedex, ficha técnica (FDA, 2026) |
+| Fentanilo | 0.7–10 mcg/kg/h | Barr J et al. Crit Care Med, 2013 |
+| Vasopresina | 0.01–0.07 U/min (choque séptico) | Vasostrict, ficha técnica (FDA, 2014) |
+| Propofol | 5–50 mcg/kg/min | Barr J et al. Crit Care Med, 2013 |
+| Norepinefrina | Sin barra: la ficha técnica da la dosis en mcg/min y sin máximo | Levophed, ficha técnica (Pfizer) |
+
+El modo "Velocidad desde la dosis" usa la misma fórmula al revés: velocidad (ml/h) = dosis convertida a mcg/h o U/h ÷ concentración.

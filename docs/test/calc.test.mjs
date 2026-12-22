@@ -37,5 +37,21 @@ ok(cerca(d("vasopresina", 10, 0).valor, 10 * orig.vasopresina, 0.011), "VP ≈ o
 ok(cerca(C.concentracionPorMl(4, "mg", 250), 16), "concentración editable");
 ok(C.concentracionPorMl(4, "mg", 0) === 0, "volumen 0 no divide entre cero");
 
+// Inverso: la velocidad calculada desde una dosis devuelve la misma dosis (todos los fármacos)
+for (const f of C.FARMACOS) {
+  const c = conc(f);
+  for (const v of [0.5, 3, 10, 37.5]) {
+    const dd = C.dosis(f, c, v, 70).valor;
+    ok(cerca(C.velocidadDesdeDosis(f, c, dd, 70), v, 1e-9), `inverso ${f.id} ${v} ml/h`);
+  }
+}
+ok(cerca(C.velocidadDesdeDosis(F.dopamina, 1600, 5, 70), 5 * 70 * 60 / 1600), "DA 5 mcg/kg/min, 70 kg = 13.125 ml/h");
+ok(cerca(C.velocidadDesdeDosis(F.vasopresina, 0.4, 0.03, 0), 4.5), "VP 0.03 U/min = 4.5 ml/h");
+ok(Number.isNaN(C.velocidadDesdeDosis(F.dopamina, 0, 5, 70)), "sin concentración no hay velocidad");
+// Rangos de referencia
+ok(C.posicionEnRango(F.dopamina, 3.81) === "dentro" && C.posicionEnRango(F.dopamina, 60) === "arriba" && C.posicionEnRango(F.dopamina, 1) === "debajo", "rango dopamina");
+ok(C.posicionEnRango(F.norepinefrina, 0.1) === null, "norepinefrina sin rango");
+ok(C.posicionEnRango(F.dexmedetomidina, 0.7) === "dentro" && C.posicionEnRango(F.dexmedetomidina, 0.71) === "arriba", "límite superior incluido");
+
 console.log(fallas ? `FALLAS: ${fallas}` : "OK: motor");
 process.exit(fallas ? 1 : 0);
