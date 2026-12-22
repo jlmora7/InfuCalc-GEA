@@ -18,11 +18,19 @@ function cargarEstandar() {
   f.elements.cantidad.value = actual.prep.cantidad;
   f.elements.unidad.value = actual.prep.unidad;
   f.elements.volumen.value = actual.prep.volumen;
-  // El deslizador de dosis cubre el rango de referencia con margen; si no hay rango, uno razonable.
+}
+
+// Al cambiar de fármaco: la dosis deseada se borra (cambia la unidad) y el deslizador cubre el rango
+// de referencia con margen; si no hay rango, uno razonable. El paso es "redondo" (0.1, 0.01, 0.001)
+// para que el deslizador escriba cifras limpias: con tope/200 escribía 0.045000000000000006.
+// No va en cargarEstandar: el botón de la preparación estándar no debe borrar la dosis escrita.
+function configurarDosis() {
   const d = deslizador("dosisDeseada");
   const tope = actual.rango ? actual.rango[1] * 1.5 : 1;
-  d.max = String(tope);
-  d.step = String(tope / 200);
+  const paso = 10 ** Math.floor(Math.log10(tope / 100));
+  const dec = Math.max(0, Math.round(-Math.log10(paso)));
+  d.step = paso.toFixed(dec);
+  d.max = (Math.round(tope / paso) * paso).toFixed(dec);
   f.elements.dosisDeseada.value = "";
 }
 
@@ -84,7 +92,7 @@ function render() {
     const vel = velocidadDesdeDosis(actual, conc, dd, p);
     $("unidad").textContent = "ml/h";
     $("valor").textContent = fmt(vel, vel < 10 ? 2 : 1);
-    $("abs").textContent = `Programa la bomba a esta velocidad para dar ${fmt(dd, decimales(actual.unidadDosis))} ${actual.unidadDosis}${usaPeso ? ` a ${fmt(p, 1)} kg` : ""}.`;
+    $("abs").textContent = `Programa la bomba a esta velocidad para dar ${fmt(dd, decimales(actual.unidadDosis))} ${actual.unidadDosis}${usaPeso ? ` en un paciente de ${fmt(p, 1)} kg` : ""}.`;
   }
   rango(valorDosis);
 }
@@ -110,13 +118,18 @@ function rango(valor) {
   caja.querySelector(".marca").style.left = `${Math.min(100, (valor / escala) * 100)}%`;
   const u = actual.unidadDosis;
   const texto = { dentro: "Dentro", debajo: "Por debajo", arriba: "Por arriba" }[pos];
-  $("rangoTxt").textContent = `${texto} del rango de referencia (${fmt(min, min < 1 ? 2 : 1)}–${fmt(max, max < 1 ? 2 : 0)} ${u}).`;
+  // Cifras como en la fuente (2–50, 0.02–0.1) y la indicación cuando el rango es de una sola
+  // (vasopresina: choque séptico; en el poscardiotomía la ficha permite hasta 0.1 U/min).
+  const cifra = (x) => x.toLocaleString("es-MX", { maximumFractionDigits: 3 });
+  const nota = actual.rangoNota ? ` en ${actual.rangoNota}` : "";
+  $("rangoTxt").textContent = `${texto} del rango de referencia${nota} (${cifra(min)}–${cifra(max)} ${u}).`;
 }
 
 f.addEventListener("change", (e) => {
   if (e.target.name === "farmaco") {
     actual = FARMACOS.find((x) => x.id === e.target.value);
     cargarEstandar();
+    configurarDosis();
   }
   render();
 });
@@ -132,4 +145,5 @@ $("std").addEventListener("click", () => { cargarEstandar(); render(); });
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js");
 
 cargarEstandar();
+configurarDosis();
 render();

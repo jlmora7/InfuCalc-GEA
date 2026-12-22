@@ -50,4 +50,6 @@ La barra marca si la dosis cae dentro del rango de referencia. Los rangos salen 
 | Propofol | 5–50 mcg/kg/min | Barr J et al. Crit Care Med, 2013 |
 | Norepinefrina | Sin barra: la ficha técnica da la dosis en mcg/min y sin máximo | Levophed, ficha técnica (Pfizer) |
 
+En la vasopresina el texto de la barra dice que el rango es el del choque séptico: en el choque poscardiotomía la misma ficha técnica da 0.03–0.1 U/min, así que una dosis de 0.08–0.1 U/min sale "por arriba" aunque sea correcta en esa indicación.
+
 El modo "Velocidad desde la dosis" usa la misma fórmula al revés: velocidad (ml/h) = dosis convertida a mcg/h o U/h ÷ concentración.

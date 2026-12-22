@@ -81,7 +81,7 @@ export const FARMACOS = [
     fuente: "Barr J et al. Crit Care Med, 2013 (guía PAD)",
   },
   {
-    id: "vasopresina", rango: [0.01, 0.07], nombre: "Vasopresina", unidadDosis: "U/min",
+    id: "vasopresina", rango: [0.01, 0.07], rangoNota: "choque séptico", nombre: "Vasopresina", unidadDosis: "U/min",
     prep: { cantidad: 40, unidad: "U", volumen: 100, diluyente: "en solución glucosada al 5 %" },
     presentacion: "20 U/ml",
     dosis: "Choque séptico: inicio 0.01 U/min, máximo 0.07 U/min. Choque poscardiotomía: 0.03–0.1 U/min. No depende del peso.",

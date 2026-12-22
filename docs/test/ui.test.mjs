@@ -70,6 +70,20 @@ elegir("vasopresina"); set("dosisDeseada", 0.03);
 ok(Math.abs(valor() - 4.5) < 1e-9, "VP 0.03 U/min = 4.50 ml/h");
 elegir("norepinefrina"); set("dosisDeseada", 0.1);
 ok(!$("rango").hidden && $("rango").querySelector(".riel").hidden, "norepinefrina sin barra de rango");
+// Revisión final de las mejoras
+elegir("vasopresina"); set("dosisDeseada", 0.09);
+ok(/Por arriba del rango de referencia en choque séptico \(0\.01–0\.07 U\/min\)/.test($("rangoTxt").textContent), `vasopresina: rango con su indicación (${$("rangoTxt").textContent})`);
+elegir("dopamina"); set("dosisDeseada", 5);
+ok(/\(2–50 mcg\/kg\/min\)/.test($("rangoTxt").textContent), "cifras del rango como en la fuente");
+ok(/en un paciente de 70[.,]0 kg/.test($("abs").textContent), "redacción del modo inverso");
+set("volumen", 500); $("std").click();
+ok(f.elements.dosisDeseada.value === "5" && Math.abs(valor() - 13.1) < 1e-9, "el botón de la preparación estándar no borra la dosis deseada");
+for (const id of ["midazolam", "dexmedetomidina", "vasopresina", "dopamina", "norepinefrina"]) {
+  elegir(id);
+  const dd = w.document.querySelector('.desliz[data-par="dosisDeseada"]');
+  ok(/^(0\.0*)?1$/.test(dd.step), `${id}: paso redondo del deslizador (${dd.step})`);
+  ok(!/\d{6,}/.test(dd.max), `${id}: tope sin decimales de coma flotante (${dd.max})`);
+}
 const md = f.querySelector('input[name="modo"][value="dosis"]'); md.checked = true; md.dispatchEvent(new w.Event("change", { bubbles: true }));
 ok(!$("velL").hidden, "vuelve al modo dosis");
 ok(!/localStorage|sessionStorage|indexedDB|fetch\(/.test(readFileSync(join(web, "app.js"), "utf8")), "sin almacenamiento");
