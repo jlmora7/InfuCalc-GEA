@@ -3,7 +3,8 @@
 :root {
   --fondo: #f1f0f6; --campo: #ffffff; --tinta: #171428; --suave: #57526b; --linea: #d8d4e6;
   --marca: #3b2c6b; --carcasa: #1c1930; --carcasa-2: #26223f; --lcd: #0b1410; --lcd-t: #b8f5cf; --lcd-s: #86b79a;
-  --vaso: #8e5bb5; --benzo: #f28c28; --opioide: #4aa3df; --inductor: #f4d21f; --otro: #c9c6d6;
+  /* Familias ISO 26825: violeta claro como el Pantone 256 (la letra oscura se lee); "otros" en blanco (el gris es de los anestésicos locales). */
+  --vaso: #b48ad8; --benzo: #f28c28; --opioide: #4aa3df; --inductor: #f4d21f; --otro: #ffffff;
   --display: "Chakra Petch", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color-scheme: light dark;
 }
@@ -32,6 +33,7 @@ body {
 .top { padding-top: 1rem; padding-bottom: .5rem; display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
 .marca { display: flex; align-items: center; gap: .7rem; }
 .logo { width: 2.5rem; height: 2.5rem; color: var(--marca); flex: none; }
+.logo path:last-child { stroke: var(--fondo); }
 h1 { font-family: var(--display); font-size: clamp(1.7rem, 6vw, 2.3rem); line-height: 1; margin: 0; letter-spacing: -.01em; }
 h2 { font-size: 1.1rem; margin: 1.25rem 0 .5rem; }
 .sub { margin: .2rem 0 0; color: var(--suave); font-size: .95rem; }
@@ -40,9 +42,10 @@ h2 { font-size: 1.1rem; margin: 1.25rem 0 .5rem; }
 .tema button[aria-pressed="true"] { background: var(--marca); color: var(--campo); }
 
 /* Selector de fármaco: fichas con la franja de color de su familia. */
-.farmacos { display: flex; gap: .45rem; overflow-x: auto; scroll-snap-type: x proximity; padding: .5rem 0 .75rem; scrollbar-width: none; }
+/* Los siete fármacos siempre a la vista, en filas que se acomodan al ancho. */
+.farmacos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 46%), 1fr)); gap: .45rem; padding: .5rem 0 .75rem; }
 .farmacos::-webkit-scrollbar { display: none; }
-.farmacos label { flex: none; scroll-snap-align: start; }
+.farmacos label { display: block; }
 .farmacos input { position: absolute; opacity: 0; pointer-events: none; }
 .farmacos span {
   display: grid; gap: .05rem; padding: .55rem .9rem .55rem 1.1rem; min-height: 52px; border-radius: 12px; position: relative; overflow: hidden;
@@ -50,11 +53,12 @@ h2 { font-size: 1.1rem; margin: 1.25rem 0 .5rem; }
 }
 .farmacos span::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--c); }
 .farmacos small { font-weight: 500; font-size: .75rem; color: var(--suave); }
-.farmacos input:checked + span { background: var(--carcasa); color: #fff; border-color: var(--carcasa); }
+.farmacos input:checked + span { background: var(--carcasa); color: #fff; border-color: var(--c); box-shadow: 0 0 0 1px var(--c); }
 .farmacos input:checked + span small { color: #cfc9e6; }
 .farmacos input:focus-visible + span { outline: 3px solid var(--marca); outline-offset: 2px; }
 .c-vaso { --c: var(--vaso); } .c-benzo { --c: var(--benzo); } .c-opioide { --c: var(--opioide); }
 .c-inductor { --c: var(--inductor); } .c-otro { --c: var(--otro); }
+.c-otro span::before { box-shadow: inset -1px 0 0 var(--linea); }
 
 /* La bomba */
 .bomba { --c: var(--otro); background: linear-gradient(var(--carcasa-2), var(--carcasa)); color: #e9e6f5; border-radius: 22px; padding: .9rem; box-shadow: 0 14px 36px rgba(23, 20, 40, .28), inset 0 1px 0 rgba(255, 255, 255, .08); }
@@ -99,7 +103,8 @@ h2 { font-size: 1.1rem; margin: 1.25rem 0 .5rem; }
 .bomba label { display: block; font-size: .88rem; color: #cfc9e6; margin-top: .7rem; }
 .bomba input[type="number"] { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .18); color: #fff; font-family: var(--display); font-size: 1.2rem; }
 .teclas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; margin-top: .6rem; }
-.teclas button { min-height: 50px; border-radius: 12px; border: 0; background: #3a3459; color: #fff; font: 700 1.3rem/1 var(--display); cursor: pointer; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .35); }
+.teclas button { min-height: 50px; touch-action: manipulation; border-radius: 12px; border: 0; background: #3a3459; color: #fff; font: 700 1.3rem/1 var(--display); cursor: pointer; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .35); }
+.bomba :focus-visible { outline-color: #e9e6f5; }
 .teclas button:active { transform: translateY(1px); box-shadow: inset 0 -1px 0 rgba(0, 0, 0, .35); }
 .desliz { width: 100%; margin: .5rem 0 0; accent-color: var(--c); min-height: 28px; }
 
