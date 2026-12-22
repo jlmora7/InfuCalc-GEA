@@ -5,27 +5,77 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>InfuCalc</title>
   <meta name="description" content="Calculadora de dosis de infusiones intravenosas a partir de la velocidad en ml/h, o la velocidad para una dosis deseada.">
-  <meta name="theme-color" content="#3b2c6b">
+  <meta name="theme-color" content="#171428">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="InfuCalc">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap">
   <link rel="stylesheet" href="styles.css">
+  <script src="tema.js"></script>
 </head>
 <body>
   <header class="top">
-    <h1>InfuCalc</h1>
-    <p class="sub">Dosis de una infusión intravenosa a partir de la velocidad de la bomba, o la velocidad para dar una dosis.</p>
-    <p class="aviso-corto">Herramienta de apoyo. No sustituye el juicio clínico. Lo que escribes no se guarda ni se envía: todo se calcula en tu dispositivo.</p>
+    <div class="marca">
+      <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect x="13" y="4" width="22" height="26" rx="6" fill="currentColor"/><rect x="21" y="30" width="6" height="6" fill="currentColor"/><path d="M24 36v6" stroke="currentColor" stroke-width="3"/><circle cx="24" cy="44" r="3" fill="currentColor"/><path d="M18 12h10M18 18h10M18 24h10" stroke="#171428" stroke-width="3" stroke-linecap="round"/></svg>
+      <div>
+        <h1>InfuCalc</h1>
+        <p class="sub">La dosis de la bomba, o la velocidad para la dosis que buscas.</p>
+      </div>
+    </div>
+    <div class="tema" role="group" aria-label="Apariencia">
+      <button type="button" data-tema="auto">Auto</button>
+      <button type="button" data-tema="claro">Claro</button>
+      <button type="button" data-tema="oscuro">Oscuro</button>
+    </div>
   </header>
 
   <main>
     <form id="f" autocomplete="off" novalidate>
-      <fieldset>
-        <legend>Medicamento</legend>
-        <div class="farmacos" id="farmacos" role="radiogroup" aria-label="Medicamento"></div>
-      </fieldset>
+      <div class="farmacos" id="farmacos" role="radiogroup" aria-label="Medicamento"></div>
+
+      <!-- La bomba: etiqueta del fármaco, pantalla, gotero y teclas -->
+      <section class="bomba" aria-label="Bomba de infusión">
+        <div class="etiqueta" id="etiqueta"><b id="etNombre"></b><span id="etClase"></span><span id="etConc"></span></div>
+        <div class="frente">
+          <div class="gotero" aria-hidden="true">
+            <svg viewBox="0 0 60 140"><rect x="18" y="4" width="24" height="16" rx="3" class="tapa"/><path d="M14 20h32l-4 70H18z" class="camara"/><rect x="16" y="70" width="28" height="20" class="liquido"/><path d="M27 90h6v46h-6z" class="tubo"/></svg>
+            <span class="gota" id="gota"></span>
+          </div>
+          <div class="pantalla" aria-live="polite" aria-labelledby="resT">
+            <h2 id="resT" class="vh">Resultado</h2>
+            <p class="valor"><span id="valor">—</span> <span id="unidad" class="u"></span></p>
+            <p id="abs" class="abs"></p>
+            <div id="rango" class="rango" hidden>
+              <div class="riel"><span class="zona"></span><span class="marca"></span></div>
+              <p id="rangoTxt"></p>
+            </div>
+            <p id="falta" class="falta"></p>
+          </div>
+        </div>
+
+        <div class="seg modo" role="radiogroup" aria-label="Qué quieres calcular">
+          <label><input type="radio" name="modo" value="dosis" checked><span>Dosis desde la velocidad</span></label>
+          <label><input type="radio" name="modo" value="velocidad"><span>Velocidad desde la dosis</span></label>
+        </div>
+
+        <div class="controles">
+          <label id="velL">Velocidad (ml/h)<input name="velocidad" type="number" inputmode="decimal" min="0" step="0.1">
+            <input type="range" class="desliz" data-par="velocidad" min="0" max="50" step="0.5" value="0" aria-label="Velocidad"></label>
+          <label id="dosisL" hidden>Dosis deseada (<span id="uDosis"></span>)<input name="dosisDeseada" type="number" inputmode="decimal" min="0" step="any">
+            <input type="range" class="desliz" data-par="dosisDeseada" min="0" max="1" step="0.01" value="0" aria-label="Dosis deseada"></label>
+          <div class="teclas" role="group" aria-label="Ajuste rápido">
+            <button type="button" data-tecla="-10" aria-label="Bajar 10 pasos">−−</button>
+            <button type="button" data-tecla="-1" aria-label="Bajar un paso">−</button>
+            <button type="button" data-tecla="1" aria-label="Subir un paso">+</button>
+            <button type="button" data-tecla="10" aria-label="Subir 10 pasos">++</button>
+          </div>
+          <label id="pesoL">Peso (kg)<input name="peso" type="number" inputmode="decimal" min="0" step="0.1"></label>
+        </div>
+      </section>
 
       <section class="ficha" aria-live="polite">
         <dl>
@@ -35,8 +85,8 @@
         <p class="fuente">Fuente: <span id="fuente"></span></p>
       </section>
 
-      <fieldset>
-        <legend>Preparación</legend>
+      <details class="prep" id="prepCaja">
+        <summary>Preparación <span id="prepResumen"></span></summary>
         <div class="grid g3">
           <label>Cantidad<input name="cantidad" type="number" inputmode="decimal" min="0" step="any"></label>
           <label>Unidad
@@ -46,34 +96,10 @@
         </div>
         <p class="nota" id="conc"></p>
         <button type="button" class="sec" id="std">Usar la preparación estándar</button>
-      </fieldset>
-
-      <fieldset>
-        <legend>Bomba y paciente</legend>
-        <div class="seg" role="radiogroup" aria-label="Qué quieres calcular">
-          <label><input type="radio" name="modo" value="dosis" checked><span>Dosis desde la velocidad</span></label>
-          <label><input type="radio" name="modo" value="velocidad"><span>Velocidad desde la dosis</span></label>
-        </div>
-        <div class="grid">
-          <label id="velL">Velocidad (ml/h)<input name="velocidad" type="number" inputmode="decimal" min="0" step="0.1">
-            <input type="range" class="desliz" data-par="velocidad" min="0" max="50" step="0.5" value="0" aria-label="Velocidad"></label>
-          <label id="dosisL" hidden>Dosis deseada (<span id="uDosis"></span>)<input name="dosisDeseada" type="number" inputmode="decimal" min="0" step="any">
-            <input type="range" class="desliz" data-par="dosisDeseada" min="0" max="1" step="0.01" value="0" aria-label="Dosis deseada"></label>
-          <label id="pesoL">Peso (kg)<input name="peso" type="number" inputmode="decimal" min="0" step="0.1"></label>
-        </div>
-      </fieldset>
+      </details>
     </form>
 
-    <section class="pantalla" aria-live="polite" aria-labelledby="resT">
-      <h2 id="resT" class="vh">Resultado</h2>
-      <p class="valor"><span id="valor">—</span> <span id="unidad" class="u"></span></p>
-      <p id="abs" class="abs"></p>
-      <div id="rango" class="rango" hidden>
-        <div class="riel"><span class="zona"></span><span class="marca"></span></div>
-        <p id="rangoTxt"></p>
-      </div>
-      <p id="falta" class="falta"></p>
-    </section>
+    <p class="aviso-corto">Herramienta de apoyo; no sustituye el juicio clínico. Lo que escribes no se guarda ni se envía: todo se calcula en tu dispositivo.</p>
 
     <aside class="descargo">
       <h2>Descargo de responsabilidad</h2>

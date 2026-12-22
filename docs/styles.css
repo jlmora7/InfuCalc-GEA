@@ -1,83 +1,132 @@
+/* InfuCalc: identidad de bomba de infusión. Carcasa oscura, pantalla verde fósforo y la etiqueta
+   del fármaco con el color de su familia (etiquetas de jeringa ISO 26825). */
 :root {
-  --fondo: #f5f4f9; --tinta: #1d1a2e; --suave: #57526b; --marca: #3b2c6b; --marca-claro: #e9e5f5;
-  --linea: #d3cee4; --campo: #ffffff; --pantalla: #1f1838; --pantalla-t: #d8f5e6; --pantalla-s: #a9b9c9;
-  --warn-t: #7a4b00;
+  --fondo: #f1f0f6; --campo: #ffffff; --tinta: #171428; --suave: #57526b; --linea: #d8d4e6;
+  --marca: #3b2c6b; --carcasa: #1c1930; --carcasa-2: #26223f; --lcd: #0b1410; --lcd-t: #b8f5cf; --lcd-s: #86b79a;
+  --vaso: #8e5bb5; --benzo: #f28c28; --opioide: #4aa3df; --inductor: #f4d21f; --otro: #c9c6d6;
+  --display: "Chakra Petch", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color-scheme: light dark;
 }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark;
+  --fondo: #0e0c19; --campo: #18152a; --tinta: #ece9f6; --suave: #aaa3c2; --linea: #332c52; --marca: #b9a8f5;
+  --carcasa: #08070f; --carcasa-2: #141126;
+}
 @media (prefers-color-scheme: dark) {
-  :root {
-    --fondo: #121020; --tinta: #ebe8f5; --suave: #aaa3c2; --marca: #b3a3f0; --marca-claro: #241d42;
-    --linea: #352d55; --campo: #19162b; --pantalla: #0a0814; --warn-t: #ffd68a;
+  :root:not([data-theme="light"]) {
+    --fondo: #0e0c19; --campo: #18152a; --tinta: #ece9f6; --suave: #aaa3c2; --linea: #332c52; --marca: #b9a8f5;
+    --carcasa: #08070f; --carcasa-2: #141126;
   }
 }
-* { box-sizing: border-box; }
+* { box-sizing: border-box; min-width: 0; }
 html { -webkit-text-size-adjust: 100%; }
 body {
-  margin: 0; background: var(--fondo); color: var(--tinta);
+  margin: 0; background: var(--fondo); color: var(--tinta); overflow-x: clip;
   font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-variant-numeric: tabular-nums;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
-.top, main, footer { max-width: 36rem; margin: 0 auto; padding: 0 1rem; }
-.top { padding-top: 1.25rem; }
-h1 { font-size: 1.6rem; line-height: 1.2; margin: 0 0 .25rem; color: var(--marca); }
-h2 { font-size: 1.1rem; margin: 1.25rem 0 .5rem; }
+.top, main, footer { max-width: 38rem; margin: 0 auto; padding: 0 1rem; }
+[hidden] { display: none !important; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-.sub { margin: 0 0 .5rem; color: var(--suave); }
-.aviso-corto { font-size: .9rem; margin: 0 0 1rem; padding: .6rem .75rem; border-left: 3px solid var(--marca); background: var(--marca-claro); }
-fieldset { border: 1px solid var(--linea); border-radius: 12px; margin: 0 0 1rem; padding: .75rem 1rem 1rem; background: var(--campo); }
-legend { font-weight: 650; padding: 0 .35rem; }
+
+.top { padding-top: 1rem; padding-bottom: .5rem; display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
+.marca { display: flex; align-items: center; gap: .7rem; }
+.logo { width: 2.5rem; height: 2.5rem; color: var(--marca); flex: none; }
+h1 { font-family: var(--display); font-size: clamp(1.7rem, 6vw, 2.3rem); line-height: 1; margin: 0; letter-spacing: -.01em; }
+h2 { font-size: 1.1rem; margin: 1.25rem 0 .5rem; }
+.sub { margin: .2rem 0 0; color: var(--suave); font-size: .95rem; }
+.tema { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--campo); border: 1px solid var(--linea); }
+.tema button { min-height: 34px; padding: .3rem .75rem; border: 0; border-radius: 999px; background: transparent; color: var(--suave); font: 600 .85rem/1 system-ui, sans-serif; cursor: pointer; }
+.tema button[aria-pressed="true"] { background: var(--marca); color: var(--campo); }
+
+/* Selector de fármaco: fichas con la franja de color de su familia. */
+.farmacos { display: flex; gap: .45rem; overflow-x: auto; scroll-snap-type: x proximity; padding: .5rem 0 .75rem; scrollbar-width: none; }
+.farmacos::-webkit-scrollbar { display: none; }
+.farmacos label { flex: none; scroll-snap-align: start; }
+.farmacos input { position: absolute; opacity: 0; pointer-events: none; }
+.farmacos span {
+  display: grid; gap: .05rem; padding: .55rem .9rem .55rem 1.1rem; min-height: 52px; border-radius: 12px; position: relative; overflow: hidden;
+  background: var(--campo); border: 1px solid var(--linea); color: var(--tinta); font-weight: 650; cursor: pointer;
+}
+.farmacos span::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--c); }
+.farmacos small { font-weight: 500; font-size: .75rem; color: var(--suave); }
+.farmacos input:checked + span { background: var(--carcasa); color: #fff; border-color: var(--carcasa); }
+.farmacos input:checked + span small { color: #cfc9e6; }
+.farmacos input:focus-visible + span { outline: 3px solid var(--marca); outline-offset: 2px; }
+.c-vaso { --c: var(--vaso); } .c-benzo { --c: var(--benzo); } .c-opioide { --c: var(--opioide); }
+.c-inductor { --c: var(--inductor); } .c-otro { --c: var(--otro); }
+
+/* La bomba */
+.bomba { --c: var(--otro); background: linear-gradient(var(--carcasa-2), var(--carcasa)); color: #e9e6f5; border-radius: 22px; padding: .9rem; box-shadow: 0 14px 36px rgba(23, 20, 40, .28), inset 0 1px 0 rgba(255, 255, 255, .08); }
+.bomba[data-clase="vaso"] { --c: var(--vaso); } .bomba[data-clase="benzo"] { --c: var(--benzo); }
+.bomba[data-clase="opioide"] { --c: var(--opioide); } .bomba[data-clase="inductor"] { --c: var(--inductor); }
+.etiqueta { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; padding: .5rem .8rem; border-radius: 10px; background: var(--c); color: #120f20; }
+.etiqueta b { font-family: var(--display); font-size: 1.15rem; letter-spacing: .02em; }
+.etiqueta span { font-size: .85rem; font-weight: 600; opacity: .85; }
+.etiqueta span:last-child { margin-left: auto; }
+.frente { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); gap: .75rem; margin-top: .75rem; align-items: stretch; }
+.gotero { position: relative; display: grid; place-items: center; }
+.gotero svg { width: 100%; height: auto; max-height: 9rem; }
+.gotero .tapa { fill: #4b4568; } .gotero .camara { fill: rgba(255, 255, 255, .08); stroke: rgba(255, 255, 255, .35); stroke-width: 1.5; }
+.gotero .liquido { fill: var(--c); opacity: .55; } .gotero .tubo { fill: rgba(255, 255, 255, .25); }
+.gota { position: absolute; left: 50%; top: 18%; width: 8px; height: 11px; margin-left: -4px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: var(--c); opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .gota { animation: caer 1.5s cubic-bezier(.5, 0, 1, .6) infinite; }
+  @keyframes caer { 0% { transform: translateY(0) scale(.6); opacity: 0; } 15% { opacity: 1; } 70% { transform: translateY(34px) scale(1); opacity: 1; } 100% { transform: translateY(40px); opacity: 0; } }
+}
+.pantalla { background: var(--lcd); color: var(--lcd-t); border-radius: 14px; padding: .8rem 1rem; box-shadow: inset 0 0 0 1px rgba(184, 245, 207, .15), inset 0 6px 18px rgba(0, 0, 0, .5); }
+.valor { margin: 0; font-family: var(--display); font-size: clamp(2.4rem, 12vw, 3.4rem); font-weight: 700; line-height: 1; letter-spacing: .01em; text-shadow: 0 0 18px rgba(184, 245, 207, .25); }
+.valor .u { font-size: 1rem; font-weight: 500; color: var(--lcd-s); text-shadow: none; }
+.abs { margin: .35rem 0 0; color: var(--lcd-s); font-size: .9rem; }
+.falta { margin: .35rem 0 0; color: #ffd68a; font-size: .9rem; }
+.falta:empty, .abs:empty { display: none; }
+.rango { margin-top: .6rem; }
+.rango .riel { position: relative; height: 10px; border-radius: 5px; background: rgba(255, 255, 255, .1); }
+.rango .zona { position: absolute; top: 0; bottom: 0; border-radius: 5px; background: rgba(120, 220, 170, .45); }
+.rango .marca { position: absolute; top: -5px; width: 4px; height: 20px; margin-left: -2px; border-radius: 2px; background: var(--lcd-t); }
+.rango p { margin: .4rem 0 0; font-size: .85rem; color: var(--lcd-s); }
+.rango[data-pos="arriba"] .marca, .rango[data-pos="debajo"] .marca { background: #ffd68a; }
+.rango[data-pos="arriba"] p, .rango[data-pos="debajo"] p { color: #ffd68a; }
+@media (prefers-reduced-motion: no-preference) { .rango .marca { transition: left .2s ease; } }
+
+.seg { display: flex; gap: .35rem; margin-top: .8rem; }
+.seg label { flex: 1; margin: 0; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg span { display: grid; place-items: center; text-align: center; padding: .55rem .5rem; min-height: 46px; border-radius: 10px; background: rgba(255, 255, 255, .06); color: #cfc9e6; font-size: .9rem; cursor: pointer; }
+.seg input:checked + span { background: #e9e6f5; color: var(--carcasa); font-weight: 700; }
+.seg input:focus-visible + span { outline: 3px solid var(--c); outline-offset: 2px; }
+.controles { display: grid; gap: .25rem; }
+.bomba label { display: block; font-size: .88rem; color: #cfc9e6; margin-top: .7rem; }
+.bomba input[type="number"] { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .18); color: #fff; font-family: var(--display); font-size: 1.2rem; }
+.teclas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; margin-top: .6rem; }
+.teclas button { min-height: 50px; border-radius: 12px; border: 0; background: #3a3459; color: #fff; font: 700 1.3rem/1 var(--display); cursor: pointer; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .35); }
+.teclas button:active { transform: translateY(1px); box-shadow: inset 0 -1px 0 rgba(0, 0, 0, .35); }
+.desliz { width: 100%; margin: .5rem 0 0; accent-color: var(--c); min-height: 28px; }
+
 label { display: block; font-size: .9rem; color: var(--suave); margin-top: .5rem; }
 input[type="number"], select {
-  display: block; width: 100%; margin-top: .2rem; padding: .6rem .65rem; min-height: 44px;
-  font: inherit; color: var(--tinta); background: var(--fondo); border: 1px solid var(--linea); border-radius: 8px;
+  display: block; width: 100%; margin-top: .25rem; padding: .6rem .65rem; min-height: 46px;
+  font: inherit; font-size: 16px; color: var(--tinta); background: var(--fondo); border: 1px solid var(--linea); border-radius: 10px;
 }
-input:focus-visible, select:focus-visible, button:focus-visible, .farmacos input:focus-visible + span { outline: 3px solid var(--marca); outline-offset: 2px; }
+input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--marca); outline-offset: 2px; }
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 .75rem; }
-.g3 { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr) minmax(0, 1.2fr); } /* minmax(0,…): que los campos no desborden en pantallas de 320 px */
-.farmacos { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: .4rem; margin-top: .4rem; }
-.farmacos label { margin: 0; }
-.farmacos input { position: absolute; opacity: 0; pointer-events: none; }
-.farmacos span { display: block; padding: .65rem .6rem; min-height: 44px; border-radius: 8px; border: 1px solid var(--linea); color: var(--tinta); background: var(--fondo); cursor: pointer; }
-.farmacos input:checked + span { background: var(--marca); border-color: var(--marca); color: var(--campo); font-weight: 600; }
-.ficha { background: var(--marca-claro); border-radius: 12px; padding: .5rem 1rem .6rem; margin: 0 0 1rem; font-size: .93rem; }
+.g3 { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr) minmax(0, 1.2fr); }
+
+.ficha { background: var(--campo); border: 1px solid var(--linea); border-radius: 16px; padding: .6rem 1rem .8rem; margin: 1rem 0; font-size: .93rem; }
 .ficha dl { margin: 0; }
-.ficha dt { font-weight: 600; margin-top: .4rem; }
+.ficha dt { font-weight: 650; margin-top: .45rem; }
 .ficha dd { margin: 0; }
 .fuente { color: var(--suave); font-size: .85rem; margin: .5rem 0 0; }
+.prep { background: var(--campo); border: 1px solid var(--linea); border-radius: 16px; padding: .4rem 1rem .9rem; }
+.prep summary { cursor: pointer; font-weight: 650; padding: .45rem 0; min-height: 44px; display: flex; align-items: center; gap: .5rem; }
+.prep summary span { font-weight: 500; color: var(--suave); font-size: .9rem; }
 .nota { font-size: .85rem; color: var(--suave); margin: .6rem 0 0; }
-button { font: inherit; min-height: 44px; padding: .55rem 1rem; border-radius: 8px; cursor: pointer; }
+button { font: inherit; min-height: 44px; padding: .55rem 1rem; border-radius: 10px; cursor: pointer; }
 button.sec { background: transparent; color: var(--marca); border: 1px solid var(--marca); margin-top: .6rem; }
-[hidden] { display: none !important; }
-/* La pieza central: una pantalla como la de la bomba de infusión. */
-.pantalla { position: sticky; bottom: .5rem; background: var(--pantalla); color: var(--pantalla-t); border-radius: 16px; padding: .9rem 1.1rem; margin: 1rem 0; box-shadow: 0 6px 24px rgba(31, 24, 56, .35); }
-.valor { margin: 0; font-size: 2.6rem; font-weight: 700; line-height: 1.1; letter-spacing: -.01em; }
-.valor .u { font-size: 1.05rem; font-weight: 500; color: var(--pantalla-s); }
-.abs { margin: .25rem 0 0; color: var(--pantalla-s); font-size: .92rem; }
-.falta { margin: .25rem 0 0; color: #ffd68a; font-size: .92rem; }
-.falta:empty, .abs:empty { display: none; }
+.aviso-corto { font-size: .85rem; color: var(--suave); margin: 1rem 0; padding: .6rem .8rem; border-left: 3px solid var(--marca); background: var(--campo); border-radius: 0 10px 10px 0; }
+
 .descargo { font-size: .9rem; color: var(--suave); border-top: 1px solid var(--linea); padding-top: .5rem; }
 .descargo ul { padding-left: 1.1rem; }
 .descargo a { color: var(--marca); }
 footer { text-align: center; color: var(--suave); font-size: .85rem; padding-bottom: 2rem; }
-
-/* La pantalla fija de abajo tapa el contenido que queda detrás. Al enfocar un campo con el teclado (Tab) el
-   navegador deja este margen abajo, para que el campo no quede debajo de la pantalla. (Un padding
-   al final de main no lo evitaba: solo añadía espacio en blanco al pie de la página.) */
-html { scroll-padding-bottom: 13rem; }
-/* Que la pantalla no quede detrás de la barra de inicio del iPhone con la app instalada (viewport-fit=cover). */
-.pantalla { bottom: calc(.5rem + env(safe-area-inset-bottom, 0px)); }
-.seg { display: flex; gap: .4rem; margin-top: .4rem; flex-wrap: wrap; }
-.seg label { flex: 1 1 9rem; margin: 0; }
-.seg input { position: absolute; opacity: 0; pointer-events: none; }
-.seg span { display: block; text-align: center; padding: .6rem .5rem; min-height: 44px; border-radius: 8px; border: 1px solid var(--linea); color: var(--tinta); background: var(--fondo); cursor: pointer; }
-.seg input:checked + span { background: var(--marca); border-color: var(--marca); color: var(--campo); font-weight: 600; }
-.seg input:focus-visible + span { outline: 3px solid var(--marca); outline-offset: 2px; }
-.desliz { width: 100%; margin: .5rem 0 0; accent-color: var(--marca); min-height: 28px; }
-.rango { margin-top: .6rem; }
-.rango .riel { position: relative; height: 10px; border-radius: 5px; background: rgba(255, 255, 255, .12); }
-.rango .zona { position: absolute; top: 0; bottom: 0; border-radius: 5px; background: rgba(120, 220, 170, .45); }
-.rango .marca { position: absolute; top: -5px; width: 4px; height: 20px; margin-left: -2px; border-radius: 2px; background: var(--pantalla-t); }
-.rango p { margin: .4rem 0 0; font-size: .88rem; color: var(--pantalla-s); }
-.rango[data-pos="arriba"] .marca, .rango[data-pos="debajo"] .marca { background: #ffd68a; }
-.rango[data-pos="arriba"] p, .rango[data-pos="debajo"] p { color: #ffd68a; }
-@media (prefers-reduced-motion: no-preference) { .rango .marca { transition: left .2s ease; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

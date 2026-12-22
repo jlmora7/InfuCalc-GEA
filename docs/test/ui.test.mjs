@@ -86,6 +86,29 @@ for (const id of ["midazolam", "dexmedetomidina", "vasopresina", "dopamina", "no
 }
 const md = f.querySelector('input[name="modo"][value="dosis"]'); md.checked = true; md.dispatchEvent(new w.Event("change", { bubbles: true }));
 ok(!$("velL").hidden, "vuelve al modo dosis");
+// --- Rediseño tipo bomba ---
+{
+  const md2 = f.querySelector('input[name="modo"][value="dosis"]'); md2.checked = true; md2.dispatchEvent(new w.Event("change", { bubbles: true }));
+  elegir("fentanilo");
+  ok(w.document.querySelector(".bomba").dataset.clase === "opioide" && $("etNombre").textContent === "Fentanilo", "etiqueta con familia del fármaco");
+  ok(/10 mcg\/ml/.test($("etConc").textContent), "etiqueta muestra la concentración");
+  ok(/1,?000 mcg en 100 ml/.test($("prepResumen").textContent), "resumen de la preparación");
+  set("peso", 70); set("velocidad", 5);
+  w.document.querySelector('[data-tecla="1"]').click();
+  ok(f.elements.velocidad.value === "5.1", "tecla + sube 0.1 ml/h");
+  w.document.querySelector('[data-tecla="-10"]').click();
+  ok(f.elements.velocidad.value === "4.1", "tecla −− baja 1 ml/h");
+  for (let i = 0; i < 10; i++) w.document.querySelector('[data-tecla="-10"]').click();
+  ok(f.elements.velocidad.value === "0.0" || Number(f.elements.velocidad.value) === 0, "las teclas no bajan de 0");
+  ok($("gota").style.animationPlayState === "paused", "gotero detenido sin velocidad");
+  set("velocidad", 8);
+  ok($("gota").style.animationPlayState === "running", "gotero corre con velocidad");
+  const mv = f.querySelector('input[name="modo"][value="velocidad"]'); mv.checked = true; mv.dispatchEvent(new w.Event("change", { bubbles: true }));
+  w.document.querySelector('[data-tecla="10"]').click();
+  ok(Number(f.elements.dosisDeseada.value) > 0, "teclas ajustan la dosis en modo inverso");
+  elegir("dexmedetomidina");
+  ok(w.document.querySelector(".bomba").dataset.clase === "otro", "dexmedetomidina sin color de familia");
+}
 ok(!/localStorage|sessionStorage|indexedDB|fetch\(/.test(readFileSync(join(web, "app.js"), "utf8")), "sin almacenamiento");
 console.log(fallas ? `FALLAS: ${fallas}` : "OK: interfaz");
 process.exit(fallas ? 1 : 0);

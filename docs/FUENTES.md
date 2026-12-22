@@ -53,3 +53,9 @@ La barra marca si la dosis cae dentro del rango de referencia. Los rangos salen 
 En la vasopresina el texto de la barra dice que el rango es el del choque séptico: en el choque poscardiotomía la misma ficha técnica da 0.03–0.1 U/min, así que una dosis de 0.08–0.1 U/min sale "por arriba" aunque sea correcta en esa indicación.
 
 El modo "Velocidad desde la dosis" usa la misma fórmula al revés: velocidad (ml/h) = dosis convertida a mcg/h o U/h ÷ concentración.
+
+## Colores de la etiqueta
+
+El color de la franja y de la etiqueta del fármaco sigue la norma ISO 26825 de etiquetas para jeringas en anestesia: amarillo para inductores (propofol), naranja para benzodiacepinas (midazolam), azul para opioides (fentanilo) y violeta para vasopresores (norepinefrina, dopamina, vasopresina). La app no le asigna color de familia a la dexmedetomidina y la muestra en gris neutro. Los tonos en pantalla son aproximados; no sustituyen a la etiqueta física.
+
+El gotero animado solo da una idea visual del ritmo (más velocidad, gotas más seguidas); no representa gotas por minuto reales.

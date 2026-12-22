@@ -8,8 +8,14 @@ const fmt = (x, d) => x.toLocaleString("es-MX", { minimumFractionDigits: d, maxi
 const decimales = (u) => (u === "U/min" ? 3 : u === "mg/kg/h" ? 3 : 2);
 let actual = FARMACOS[0];
 
+// Color de etiqueta por familia, según la norma de etiquetas de jeringa ISO 26825 (ver FUENTES.md).
+const CLASES = {
+  norepinefrina: ["vaso", "Vasopresor"], dopamina: ["vaso", "Vasopresor"], vasopresina: ["vaso", "Vasopresor"],
+  midazolam: ["benzo", "Benzodiacepina"], fentanilo: ["opioide", "Opioide"], propofol: ["inductor", "Inductor"],
+  dexmedetomidina: ["otro", "Sedante agonista α2"],
+};
 $("farmacos").innerHTML = FARMACOS.map((x, i) =>
-  `<label><input type="radio" name="farmaco" value="${x.id}"${i === 0 ? " checked" : ""}><span>${x.nombre}</span></label>`).join("");
+  `<label class="c-${CLASES[x.id][0]}"><input type="radio" name="farmaco" value="${x.id}"${i === 0 ? " checked" : ""}><span>${x.nombre}<small>${CLASES[x.id][1]}</small></span></label>`).join("");
 
 const DESLIZ = [...document.querySelectorAll(".desliz")];
 const deslizador = (par) => DESLIZ.find((d) => d.dataset.par === par);
@@ -45,6 +51,10 @@ function sincronizarDeslizadores() {
 function render() {
   const modo = f.elements.modo.value;
   $("pres").textContent = actual.presentacion;
+  const [clase, nombreClase] = CLASES[actual.id];
+  document.querySelector(".bomba").dataset.clase = clase;
+  $("etNombre").textContent = actual.nombre;
+  $("etClase").textContent = nombreClase;
   $("ref").textContent = actual.dosis;
   $("fuente").textContent = actual.fuente;
   const usaPeso = requierePeso(actual);
@@ -62,6 +72,8 @@ function render() {
     ? `Concentración: ${fmt(conc, conc < 10 ? 2 : 0)} ${uConc}. ${esEstandar ? `Preparación estándar ${actual.prep.diluyente}.` : "Preparación modificada por ti."}`
     : "Escribe la cantidad y el volumen de la preparación.";
   $("std").hidden = esEstandar;
+  $("etConc").textContent = conc > 0 ? `${fmt(conc, conc < 10 ? 2 : 0)} ${uConc}` : "";
+  $("prepResumen").textContent = conc > 0 ? `${fmt(num("cantidad"), 0)} ${unidad} en ${fmt(num("volumen"), 0)} ml${esEstandar ? "" : " (modificada)"}` : "";
 
   const unidadOk = (actual.unidadDosis === "U/min") === (unidad === "U");
   const v = num("velocidad"), p = num("peso"), dd = num("dosisDeseada");
@@ -76,6 +88,7 @@ function render() {
     $("valor").textContent = "—"; $("abs").textContent = ""; $("falta").textContent = falta;
     $("unidad").textContent = modo === "dosis" ? actual.unidadDosis : "ml/h";
     $("rango").hidden = true;
+    goteo(0);
     return;
   }
   $("falta").textContent = "";
@@ -86,11 +99,13 @@ function render() {
     valorDosis = r.valor;
     $("unidad").textContent = actual.unidadDosis;
     $("valor").textContent = fmt(r.valor, decimales(actual.unidadDosis));
+    goteo(v);
     $("abs").textContent = usaPeso ? `Equivale a ${fmt(r.absoluta, r.absoluta < 10 ? 2 : 1)} ${r.unidadAbs} para ${fmt(p, 1)} kg.` : `Equivale a ${fmt(r.absoluta, 2)} ${r.unidadAbs}.`;
   } else {
     valorDosis = dd;
     const vel = velocidadDesdeDosis(actual, conc, dd, p);
     $("unidad").textContent = "ml/h";
+    goteo(vel);
     $("valor").textContent = fmt(vel, vel < 10 ? 2 : 1);
     $("abs").textContent = `Programa la bomba a esta velocidad para dar ${fmt(dd, decimales(actual.unidadDosis))} ${actual.unidadDosis}${usaPeso ? ` en un paciente de ${fmt(p, 1)} kg` : ""}.`;
   }
@@ -124,6 +139,26 @@ function rango(valor) {
   const nota = actual.rangoNota ? ` en ${actual.rangoNota}` : "";
   $("rangoTxt").textContent = `${texto} del rango de referencia${nota} (${cifra(min)}–${cifra(max)} ${u}).`;
 }
+
+// Gotero: solo una referencia visual del ritmo; más velocidad, gotas más seguidas.
+function goteo(vel) {
+  const g = $("gota");
+  if (!(vel > 0) || !Number.isFinite(vel)) { g.style.animationPlayState = "paused"; g.style.opacity = "0"; return; }
+  g.style.opacity = "";
+  g.style.animationPlayState = "running";
+  g.style.animationDuration = `${Math.max(0.35, 3 - 0.75 * Math.log(vel + 1)).toFixed(2)}s`;
+}
+
+// Teclas de la bomba: suben o bajan el campo activo (velocidad o dosis) en pasos limpios.
+document.querySelectorAll("[data-tecla]").forEach((b) => b.addEventListener("click", () => {
+  const modo = f.elements.modo.value;
+  const nombre = modo === "dosis" ? "velocidad" : "dosisDeseada";
+  const paso = modo === "dosis" ? 0.1 : Number(deslizador("dosisDeseada").step);
+  const dec = Math.max(0, Math.round(-Math.log10(paso)));
+  const nuevo = Math.max(0, Math.round((num(nombre) + Number(b.dataset.tecla) * paso) / paso) * paso);
+  f.elements[nombre].value = nuevo.toFixed(dec);
+  f.elements[nombre].dispatchEvent(new Event("input", { bubbles: true }));
+}));
 
 f.addEventListener("change", (e) => {
   if (e.target.name === "farmaco") {
