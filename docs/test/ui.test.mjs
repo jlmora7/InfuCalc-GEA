@@ -8,7 +8,7 @@ const web = join(here, "..");
 const { JSDOM } = createRequire(process.env.JSDOM_FROM || import.meta.url)("jsdom");
 const dom = new JSDOM(readFileSync(join(web, "index.html"), "utf8"), { url: "http://localhost/" });
 const w = dom.window;
-for (const k of ["window", "document", "navigator", "location"]) Object.defineProperty(globalThis, k, { value: k === "window" ? w : w[k], configurable: true });
+for (const k of ["window", "document", "navigator", "location", "Event"]) Object.defineProperty(globalThis, k, { value: k === "window" ? w : w[k], configurable: true });
 await import(pathToFileURL(join(web, "app.js")).href);
 const $ = (id) => w.document.getElementById(id);
 const f = $("f");
@@ -51,6 +51,41 @@ elegir("propofol");
 ok(/Preparación estándar sin diluir/.test($("conc").textContent), "redacción de la preparación sin diluir");
 elegir("norepinefrina");
 ok(/Preparación estándar en solución glucosada/.test($("conc").textContent), "redacción de la preparación diluida");
+// --- Mejoras visuales ---
+elegir("dopamina"); set("peso", 70); set("velocidad", 10);
+ok(!$("rango").hidden && $("rango").dataset.pos === "dentro", "dopamina 3.81 dentro del rango");
+set("velocidad", 200);
+ok($("rango").dataset.pos === "arriba" && /Por arriba/.test($("rangoTxt").textContent), "dopamina alta fuera del rango");
+const dv = w.document.querySelector('.desliz[data-par="velocidad"]');
+ok(Number(dv.max) >= 200, "deslizador se amplía a la velocidad escrita");
+dv.value = "10"; dv.dispatchEvent(new w.Event("input", { bubbles: true }));
+ok(f.elements.velocidad.value === "10" && Math.abs(valor() - 3.81) < 1e-9, "deslizador cambia la velocidad");
+// modo inverso
+const m = f.querySelector('input[name="modo"][value="velocidad"]'); m.checked = true; m.dispatchEvent(new w.Event("change", { bubbles: true }));
+ok($("velL").hidden && !$("dosisL").hidden, "modo velocidad muestra dosis deseada");
+ok(/dosis/.test($("falta").textContent), "pide la dosis deseada");
+set("dosisDeseada", 5);
+ok($("unidad").textContent === "ml/h" && Math.abs(valor() - 13.1) < 1e-9, "DA 5 mcg/kg/min, 70 kg = 13.1 ml/h");
+elegir("vasopresina"); set("dosisDeseada", 0.03);
+ok(Math.abs(valor() - 4.5) < 1e-9, "VP 0.03 U/min = 4.50 ml/h");
+elegir("norepinefrina"); set("dosisDeseada", 0.1);
+ok(!$("rango").hidden && $("rango").querySelector(".riel").hidden, "norepinefrina sin barra de rango");
+// Revisión final de las mejoras
+elegir("vasopresina"); set("dosisDeseada", 0.09);
+ok(/Por arriba del rango de referencia en choque séptico \(0\.01–0\.07 U\/min\)/.test($("rangoTxt").textContent), `vasopresina: rango con su indicación (${$("rangoTxt").textContent})`);
+elegir("dopamina"); set("dosisDeseada", 5);
+ok(/\(2–50 mcg\/kg\/min\)/.test($("rangoTxt").textContent), "cifras del rango como en la fuente");
+ok(/en un paciente de 70[.,]0 kg/.test($("abs").textContent), "redacción del modo inverso");
+set("volumen", 500); $("std").click();
+ok(f.elements.dosisDeseada.value === "5" && Math.abs(valor() - 13.1) < 1e-9, "el botón de la preparación estándar no borra la dosis deseada");
+for (const id of ["midazolam", "dexmedetomidina", "vasopresina", "dopamina", "norepinefrina"]) {
+  elegir(id);
+  const dd = w.document.querySelector('.desliz[data-par="dosisDeseada"]');
+  ok(/^(0\.0*)?1$/.test(dd.step), `${id}: paso redondo del deslizador (${dd.step})`);
+  ok(!/\d{6,}/.test(dd.max), `${id}: tope sin decimales de coma flotante (${dd.max})`);
+}
+const md = f.querySelector('input[name="modo"][value="dosis"]'); md.checked = true; md.dispatchEvent(new w.Event("change", { bubbles: true }));
+ok(!$("velL").hidden, "vuelve al modo dosis");
 ok(!/localStorage|sessionStorage|indexedDB|fetch\(/.test(readFileSync(join(web, "app.js"), "utf8")), "sin almacenamiento");
 console.log(fallas ? `FALLAS: ${fallas}` : "OK: interfaz");
 process.exit(fallas ? 1 : 0);
